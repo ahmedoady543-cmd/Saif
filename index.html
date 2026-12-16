@@ -198,15 +198,15 @@ button:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
   <button class="next" id="np">التالي ←</button>
 </section>
 
-<audio id="song" src="song.mp3 .m4a" loop preload="auto"></audio>
+<audio id="song" src="song.mp3%20.m4a" loop preload="auto"></audio>
 
 <script>
 /* ===== عدّلي هنا ===== */
 const PHOTOS = [
-  {src:'img/j1.JPG', cap:'أول لقاء'},
-  {src:'img/jpg.2.JPG', cap:'ضحكتنا'},
-  {src:'img/jpg.3.JPG', cap:'يوم لا ينسى'},
-  {src:'img/jpg.4.JPG', cap:'وما زال الأجمل قادماً'}
+  {src:'j1.JPG', cap:'أول لقاء'},
+  {src:'jpg.2.JPG', cap:'ضحكتنا'},
+  {src:'jpg.3.JPG', cap:'يوم لا ينسى'},
+  {src:'jpg.4.JPG', cap:'وما زال الأجمل قادماً'}
 ];
 const INTRO = [
   'في هذا اليوم المميز',
@@ -301,11 +301,19 @@ function fade(){ let v=0; const t=setInterval(()=>{ v=Math.min(.9,v+.03); song.v
 let idx = 0, busy = false, timer;
 const card = $('card'), ph = $('ph'), cap = $('cap'), dots = $('dots');
 PHOTOS.forEach(()=> dots.appendChild(document.createElement('i')));
+function variants(s){
+  const base = s.replace(/^img\//,'');
+  const sw = base.replace(/\.(jpe?g)$/i, m => m === m.toUpperCase() ? m.toLowerCase() : m.toUpperCase());
+  return [...new Set([s, base, 'img/'+base, sw, 'img/'+sw])];
+}
 function paint(i){
   const p = PHOTOS[i];
   ph.innerHTML = '';
-  const im = new Image(); im.alt = p.cap; im.src = p.src;
+  const list = variants(p.src); let k = 0;
+  const im = new Image(); im.alt = p.cap;
   im.onload = () => { ph.textContent = ''; ph.appendChild(im); };
+  im.onerror = () => { if(++k < list.length) im.src = list[k]; };
+  im.src = list[0];
   ph.textContent = '♥';
   cap.textContent = p.cap;
   [...dots.children].forEach((d,k)=> d.classList.toggle('on', k === i));
