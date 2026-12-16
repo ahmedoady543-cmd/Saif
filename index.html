@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لأجلُـكَ يا أميري</title>
+<meta name="theme-color" content="#1c0b14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1c0b14; --bg2:#2a1020; --cream:#efe3c8; --tan:#d9c7a0;
+  --rose:#e0587a; --wine:#b8324f; --amber:#e0922f; --ink:#3a1822; --soft:#c9a9b6;
+  --display:'Aref Ruqaa','Amiri','Noto Naskh Arabic',serif;
+  --body:'Tajawal','Segoe UI',Tahoma,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:var(--body);overflow:hidden}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+
+/* progress + music toggle */
+.top{position:fixed;inset:env(safe-area-inset-top) 0 auto 0;display:flex;gap:10px;align-items:center;padding:16px 18px;z-index:20}
+.bars{flex:1;display:flex;gap:6px}
+.bars i{flex:1;height:3px;border-radius:3px;background:#ffffff22;transition:background .6s}
+.bars i.on{background:var(--rose)}
+#mute{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--rose);color:var(--rose);font-size:18px;display:grid;place-items:center}
+#mute.off{opacity:.45}
+
+/* scenes */
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 24px 40px;text-align:center;opacity:0;visibility:hidden;transform:scale(.97) translateY(10px);filter:blur(6px);
+  transition:opacity .9s ease,transform 1s ease,filter .9s ease,visibility .9s}
+.scene.show{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:.5s,.5s,.5s,0s}
+.list{list-style:none;max-width:440px;text-align:right;display:grid;gap:20px;margin-top:6px}
+.list li{display:flex;gap:14px;align-items:center;font-size:clamp(17px,4.8vw,21px);line-height:1.8;opacity:0;transform:translateX(18px);transition:opacity 1.1s ease,transform 1.1s ease}
+.list li::before{content:'♥';color:var(--rose);font-size:16px;flex:none}
+.list li.in{opacity:1;transform:none}
+#sp .list li{font-family:var(--display);font-size:clamp(20px,5.6vw,25px)}
+.stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.stars i{position:absolute;border-radius:50%;background:#fff;opacity:.15;animation:tw 3.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.9}}
+.shoot{position:absolute;top:14%;left:-20%;width:130px;height:2px;background:linear-gradient(90deg,#fff,transparent);opacity:0;animation:sh 7s 2.5s infinite}
+@keyframes sh{0%{opacity:0;transform:translate(0,0) rotate(25deg)}3%{opacity:1}14%{opacity:0;transform:translate(130vw,60vh) rotate(25deg)}100%{opacity:0}}
+
+/* cassette */
+.tape{width:min(86vw,360px);filter:drop-shadow(0 18px 28px #0009);transform:rotate(-2deg);transition:transform .8s}
+.playing .tape{transform:rotate(0)}
+.reel{transform-box:fill-box;transform-origin:center}
+.playing .reel{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.play{margin-top:34px;padding:14px 46px;border-radius:6px;background:var(--tan);color:#8d7a5c;
+  font-weight:700;letter-spacing:.14em;font-size:20px;box-shadow:0 6px 0 #a8956f,0 14px 24px #0007;transition:transform .15s,box-shadow .15s,opacity .5s}
+.play:active{transform:translateY(5px);box-shadow:0 1px 0 #a8956f}
+.hint{margin-top:18px;color:var(--soft);font-size:15px;transition:opacity .5s}
+.gone{opacity:0;pointer-events:none}
+
+/* words reveal */
+.say{font-family:var(--display);font-size:clamp(25px,7.2vw,36px);line-height:2.05;max-width:520px;min-height:9em}
+.say .l{display:block}
+.say span.w{display:inline-block;opacity:0;transform:translateY(8px);filter:blur(4px);
+  animation:word .7s forwards;margin:0 .12em}
+.say .name{color:var(--rose);font-weight:700}
+@keyframes word{to{opacity:1;transform:none;filter:none}}
+.next{margin-top:26px;padding:12px 30px;border-radius:40px;background:var(--wine);font-weight:700;font-size:17px;
+  box-shadow:0 10px 24px #b8324f55;opacity:0;pointer-events:none;transition:opacity .8s,transform .2s}
+.next.in{opacity:1;pointer-events:auto}
+.next:active{transform:scale(.95)}
+
+/* memories */
+.mem-title{font-family:var(--display);font-size:30px;color:var(--rose);margin-bottom:22px}
+.deck{perspective:1100px;width:min(78vw,320px)}
+.card{background:var(--cream);padding:12px 12px 16px;border-radius:4px;color:var(--ink);
+  box-shadow:0 24px 40px #000a;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.5,0,.3,1),opacity .55s;transform:rotate(-1.5deg)}
+.card.out{transform:rotateY(90deg) rotate(-1.5deg);opacity:0}
+.card.pre{transform:rotateY(-90deg) rotate(-1.5deg);opacity:0;transition:none}
+.ph{aspect-ratio:4/5;border-radius:2px;background:linear-gradient(145deg,#7a2a44,#2a1020);display:grid;place-items:center;overflow:hidden;font-size:54px;color:#ffffff55}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{font-family:var(--display);font-size:22px;margin-top:12px;min-height:1.6em}
+.dots{display:flex;gap:8px;margin-top:22px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#ffffff2a;transition:all .4s}
+.dots i.on{background:var(--rose);transform:scale(1.35)}
+.small{color:var(--soft);font-size:14px;margin-top:14px}
+
+/* heart */
+.big{font-size:104px;line-height:1;color:var(--rose);filter:drop-shadow(0 0 26px #e0587a88);animation:beat 1.5s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.14)}28%{transform:scale(1)}42%{transform:scale(1.09)}}
+.big.hit{animation:hit .35s}
+@keyframes hit{50%{transform:scale(1.4)}}
+.taps{display:flex;gap:10px;margin:20px 0 10px}
+.taps i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--rose);transition:background .3s}
+.taps i.on{background:var(--rose)}
+
+/* final */
+#fin{justify-content:flex-start;overflow-y:auto;padding-top:96px}
+.to{font-family:var(--display);font-size:clamp(28px,8vw,40px);color:var(--rose);line-height:1.7}
+.msg{margin-top:24px;max-width:480px}
+.msg p{font-size:clamp(17px,4.6vw,20px);line-height:2.1;margin-bottom:14px;opacity:0;transform:translateY(10px);transition:opacity 1.4s,transform 1.4s}
+.msg p.in{opacity:1;transform:none}
+.sign{font-family:var(--display);font-size:26px;color:var(--amber);margin:18px 0 40px;opacity:0;transition:opacity 1.6s}
+.sign.in{opacity:1}
+
+/* hearts rain */
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#hearts b{position:absolute;bottom:-40px;color:var(--wine);opacity:0;animation:rise linear forwards}
+@keyframes rise{10%{opacity:.5}100%{transform:translateY(-110vh) translateX(var(--dx));opacity:0}}
+.scene,.top{z-index:5}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01s!important;transition-duration:.01s!important}
+  #hearts{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="hearts" aria-hidden="true"></div>
+
+<div class="top">
+  <div class="bars"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+  <button id="mute" aria-label="الموسيقى">♪</button>
+</div>
+
+<!-- 1: cassette -->
+<section class="scene show" id="s1">
+  <svg class="tape" viewBox="0 0 360 240" role="img" aria-label="شريط كاسيت">
+    <path d="M14 22 Q14 10 28 10 H332 Q346 10 346 22 V208 Q346 222 332 222 H28 Q14 222 14 208Z" fill="#efe3c8"/>
+    <path d="M70 222 L92 176 H268 L290 222Z" fill="#d9c7a0"/>
+    <rect x="30" y="26" width="300" height="22" rx="3" fill="#b8324f"/>
+    <rect x="30" y="48" width="300" height="7" fill="#e0922f"/>
+    <rect x="34" y="58" width="292" height="78" rx="6" fill="#fbf3df" stroke="#3a1822" stroke-width="2.2"/>
+    <text x="180" y="94" text-anchor="middle" font-family="Aref Ruqaa,serif" font-size="30" font-weight="700" fill="#3a1822">لأجلُـكَ يا أميري</text>
+    <text x="180" y="122" text-anchor="middle" font-family="Tajawal,sans-serif" font-size="13" fill="#6b4a52">الوجه الأول · من سمارة إلى سيف</text>
+    <text x="34" y="20" font-family="Tajawal,sans-serif" font-size="9" font-weight="700" fill="#fbf3df">SIDE A</text>
+    <rect x="86" y="146" width="188" height="42" rx="21" fill="#2a1020"/>
+    <g class="reel"><circle cx="128" cy="167" r="17" fill="#fbf3df"/><g stroke="#3a1822" stroke-width="2.4" stroke-linecap="round"><path d="M128 154v26M115 167h26M119 158l18 18M137 158l-18 18"/></g></g>
+    <g class="reel"><circle cx="232" cy="167" r="17" fill="#fbf3df"/><g stroke="#3a1822" stroke-width="2.4" stroke-linecap="round"><path d="M232 154v26M219 167h26M223 158l18 18M241 158l-18 18"/></g></g>
+  </svg>
+  <button class="play" id="play">PLAY ▶</button>
+  <p class="hint" id="hint">اضغطي تشغيل… شريط صغير من قلبي لكِ</p>
+  <div class="say" id="say1" style="display:none"></div>
+  <button class="next" id="n1">التالي ←</button>
+</section>
+
+<!-- 2: memories -->
+<section class="scene" id="s2">
+  <h2 class="mem-title">ذكرياتنا</h2>
+  <div class="deck"><div class="card" id="card"><div class="ph" id="ph"></div><p class="cap" id="cap"></p></div></div>
+  <div class="dots" id="dots"></div>
+  <p class="small" id="tip">اضغطي على الصورة للتالي</p>
+</section>
+
+<!-- 3: heart -->
+<section class="scene" id="s3">
+  <button class="big" id="heart" aria-label="قلب">♥</button>
+  <div class="taps" id="taps"><i></i><i></i><i></i></div>
+  <p class="small">اضغطي على القلب ٣ مرات</p>
+</section>
+
+<!-- 4: final -->
+<section class="scene" id="fin">
+  <h2 class="to">إلى الشخص الذي غيّر حياتي</h2>
+  <div class="msg" id="msg">
+    <p>أعتذر إليك من أعماق قلبي إن كنت قد تسببت لك بالحزن يوماً، فما أردت لك إلا السعادة.</p>
+    <p>أحبك حباً يفوق قدرة الكلمات على وصفه، وأنت أجمل ما سكن قلبي.</p>
+    <p>لا أريد لخلاف عابر أن يطفئ حباً أحمله لك بكل صدق.</p>
+    <p>فلتسامحني، ولنبقَ معاً، فقلبي لا يريد سواك.</p>
+  </div>
+  <div class="sign" id="sign">سمارة ♥</div>
+</section>
+
+<!-- reasons -->
+<section class="scene" id="sr">
+  <h2 class="mem-title">أسباب حبي لكِ</h2>
+  <ul class="list" id="rl">
+    <li>لأن ضحكتك تُصلح يومي كله</li>
+    <li>لأنك الأمان حين يضيق العالم</li>
+    <li>لأنك تفهمني قبل أن أتكلم</li>
+    <li>لأنك الصدفة التي لم أكن أنتظرها</li>
+    <li>ولأنك أنت… ببساطة</li>
+  </ul>
+  <button class="next" id="nr">التالي ←</button>
+</section>
+
+<!-- wishes under the stars -->
+<section class="scene" id="sp">
+  <div class="stars" id="stars"><span class="shoot"></span></div>
+  <h2 class="mem-title">أمنياتي لنا في هذا العام</h2>
+  <ul class="list" id="pl">
+    <li>أن يبقى قلبك قريباً من قلبي</li>
+    <li>أن نضحك أكثر مما نتعب</li>
+    <li>أن نكبر معاً ولا نبتعد</li>
+    <li>وأن أبقى دائماً سبب ابتسامتك</li>
+  </ul>
+  <button class="next" id="np">التالي ←</button>
+</section>
+
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+
+<script>
+/* ===== عدّلي هنا ===== */
+const PHOTOS = [
+  {src:'img/1.jpg', cap:'أول لقاء'},
+  {src:'img/2.jpg', cap:'ضحكتنا'},
+  {src:'img/3.jpg', cap:'يوم لا ينسى'},
+  {src:'img/4.jpg', cap:'وما زال الأجمل قادماً'}
+];
+const INTRO = [
+  'في هذا اليوم المميز',
+  'وفي بداية العام',
+  'معي أجمل صدفة في حياتي',
+  'واسمُهُ <b class="name">اسافي</b>'
+];
+/* ===================== */
+
+const $ = id => document.getElementById(id);
+const song = $('song'), bars = document.querySelectorAll('.bars i');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let scene = 's1';
+
+function go(id, step){
+  $(scene).classList.remove('show');
+  $(id).classList.add('show'); scene = id;
+  bars.forEach((b,i)=> b.classList.toggle('on', i <= step));
+}
+
+/* floating hearts */
+const hearts = $('hearts');
+function spawn(){
+  const b = document.createElement('b');
+  b.textContent = '♥';
+  b.style.left = Math.random()*100 + '%';
+  b.style.fontSize = (10 + Math.random()*22) + 'px';
+  b.style.animationDuration = (9 + Math.random()*8) + 's';
+  b.style.setProperty('--dx', (Math.random()*80 - 40) + 'px');
+  hearts.appendChild(b);
+  setTimeout(()=>b.remove(), 18000);
+}
+setInterval(spawn, 900); for(let i=0;i<6;i++) setTimeout(spawn, i*250);
+
+/* music */
+const muteBtn = $('mute');
+muteBtn.onclick = () => {
+  if(song.paused){ song.play().catch(()=>{}); muteBtn.classList.remove('off'); }
+  else { song.pause(); muteBtn.classList.add('off'); }
+};
+muteBtn.classList.add('off');
+
+/* scene 1 */
+$('play').onclick = async () => {
+  $('s1').classList.add('playing');
+  song.volume = 0;
+  song.play().then(()=>{muteBtn.classList.remove('off');fade();}).catch(()=>{});
+  $('play').classList.add('gone'); $('hint').classList.add('gone');
+  await wait(600);
+  $('play').style.display = $('hint').style.display = 'none';
+  const say = $('say1'); say.style.display = 'block';
+  let d = 0;
+  INTRO.forEach(line => {
+    const l = document.createElement('span'); l.className = 'l';
+    const tmp = document.createElement('div'); tmp.innerHTML = line;
+    const nodes = [...tmp.childNodes];
+    nodes.forEach(n => {
+      const words = (n.textContent).split(' ').filter(Boolean);
+      words.forEach(w => {
+        const s = document.createElement('span'); s.className = 'w' + (n.nodeType===1 ? ' name':'');
+        s.textContent = w; s.style.animationDelay = (d += 0.38) + 's'; l.appendChild(s);
+      });
+    });
+    say.appendChild(l); d += 0.4;
+  });
+  await wait(d*1000 + 600);
+  $('n1').classList.add('in');
+};
+$('n1').onclick = () => { go('sr', 1); startReasons(); };
+
+/* reasons */
+async function startReasons(){
+  await wait(1100);
+  for(const li of document.querySelectorAll('#rl li')){ li.classList.add('in'); await wait(1500); }
+  $('nr').classList.add('in');
+}
+$('nr').onclick = () => { go('s2', 2); startMemories(); };
+
+/* wishes */
+async function startPromises(){
+  await wait(1100);
+  for(const li of document.querySelectorAll('#pl li')){ li.classList.add('in'); await wait(1900); }
+  $('np').classList.add('in');
+}
+$('np').onclick = () => go('s3', 4);
+const sk = $('stars');
+for(let i=0;i<50;i++){ const e=document.createElement('i'), z=1+Math.random()*2;
+  e.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;animation-delay:${Math.random()*3}s`; sk.appendChild(e); }
+function fade(){ let v=0; const t=setInterval(()=>{ v=Math.min(.9,v+.03); song.volume=v; if(v>=.9) clearInterval(t); },120); }
+
+/* scene 2 */
+let idx = 0, busy = false, timer;
+const card = $('card'), ph = $('ph'), cap = $('cap'), dots = $('dots');
+PHOTOS.forEach(()=> dots.appendChild(document.createElement('i')));
+function paint(i){
+  const p = PHOTOS[i];
+  ph.innerHTML = '';
+  const im = new Image(); im.alt = p.cap; im.src = p.src;
+  im.onload = () => { ph.textContent = ''; ph.appendChild(im); };
+  ph.textContent = '♥';
+  cap.textContent = p.cap;
+  [...dots.children].forEach((d,k)=> d.classList.toggle('on', k === i));
+}
+async function flip(){
+  if(busy) return; busy = true;
+  clearTimeout(timer);
+  if(idx === PHOTOS.length - 1){
+    card.classList.add('out'); await wait(700);
+    go('sp', 3); startPromises(); busy = false; return;
+  }
+  card.classList.add('out'); await wait(560);
+  idx++; paint(idx);
+  card.classList.remove('out'); card.classList.add('pre');
+  void card.offsetWidth; card.classList.remove('pre');
+  await wait(560); busy = false; schedule();
+}
+function schedule(){ clearTimeout(timer); timer = setTimeout(flip, 4600); }
+function startMemories(){ idx = 0; paint(0); schedule(); }
+card.onclick = flip;
+
+/* scene 3 */
+let taps = 0;
+$('heart').onclick = async () => {
+  const h = $('heart'); h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit');
+  for(let k=0;k<5;k++) spawn();
+  taps++; [...$('taps').children].forEach((d,k)=> d.classList.toggle('on', k < taps));
+  if(taps === 3){ await wait(700); go('fin', 5); reveal(); }
+};
+
+/* final */
+async function reveal(){
+  await wait(1800);
+  for(const p of document.querySelectorAll('.msg p')){ p.classList.add('in'); await wait(2400); }
+  $('sign').classList.add('in');
+}
+</script>
+</body>
+</html>
